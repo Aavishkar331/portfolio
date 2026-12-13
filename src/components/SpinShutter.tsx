@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useInView } from 'motion/react'
 import { useNavigate } from 'react-router-dom'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { Project } from '@/data'
 import { Cover } from './Cover'
 
@@ -21,8 +22,13 @@ export function SpinShutter({ projects }: { projects: Project[] }) {
   const cur = useRef({ theta: Math.PI / 2 - 0.9, open: 0 })
   const [, tick] = useState(0)
   const dwell = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  // touch: swipe left/right to spin, tap a side cover to focus it, tap the focused one to open
+  const swipe = useRef<{ x: number; y: number; moved: boolean } | null>(null)
+  const swipedAt = useRef(0)
+  const step = (d: number) => setFocus((f) => (f + d + n) % n)
   // pointing only pulls focus after resting on a cover for a moment, so sweeping the mouse doesn't spin it
-  const pointAt = (i: number) => {
+  const pointAt = (i: number, e: React.PointerEvent) => {
+    if (e.pointerType !== 'mouse') return
     clearTimeout(dwell.current)
     dwell.current = setTimeout(() => setFocus(i), 350)
   }
@@ -93,10 +99,30 @@ export function SpinShutter({ projects }: { projects: Project[] }) {
     >
       <div
         ref={box}
-        className="relative mx-auto select-none"
+        className="relative mx-auto touch-pan-y select-none"
         style={{ height: H }}
-        onPointerEnter={() => setHover(true)}
-        onPointerLeave={() => setHover(false)}
+        onPointerEnter={(e) => e.pointerType === 'mouse' && setHover(true)}
+        onPointerLeave={(e) => e.pointerType === 'mouse' && setHover(false)}
+        onPointerDown={(e) => {
+          if (e.pointerType === 'mouse') return
+          swipe.current = { x: e.clientX, y: e.clientY, moved: false }
+          setHover(true)
+        }}
+        onPointerMove={(e) => {
+          const s = swipe.current
+          if (!s || s.moved) return
+          const dx = e.clientX - s.x
+          if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(e.clientY - s.y)) {
+            s.moved = true
+            swipedAt.current = Date.now()
+            step(dx < 0 ? 1 : -1)
+          }
+        }}
+        onPointerUp={() => {
+          setTimeout(() => { swipe.current = null }, 0)
+          setTimeout(() => setHover(false), 4000)
+        }}
+        onPointerCancel={() => { swipe.current = null; setHover(false) }}
       >
         {projects.map((proj, i) => {
           const a = theta + (2 * Math.PI * i) / n
@@ -113,11 +139,16 @@ export function SpinShutter({ projects }: { projects: Project[] }) {
             <button
               key={proj.slug}
               aria-label={isFocus ? `Open ${proj.title}` : `Focus ${proj.title}`}
-              onPointerEnter={() => pointAt(i)}
+              onPointerEnter={(e) => pointAt(i, e)}
               onPointerLeave={() => clearTimeout(dwell.current)}
-              onFocus={() => setFocus(i)}
-              onClick={() => (isFocus ? nav(`/projects/${proj.slug}`) : setFocus(i))}
-              className="absolute left-1/2 top-1/2 overflow-hidden rounded-[14px] [will-change:transform,filter] shadow-[0_24px_50px_-18px_rgba(0,0,0,.9)] ring-1 ring-white/10"
+              // keyboard focus only: a tap also focuses the button, and that must not count as 'already in front'
+              onFocus={(e) => e.currentTarget.matches(':focus-visible') && setFocus(i)}
+              onClick={() => {
+                if (Date.now() - swipedAt.current < 500) return
+                if (isFocus) nav(`/projects/${proj.slug}`)
+                else setFocus(i)
+              }}
+              className="absolute left-1/2 top-1/2 touch-pan-y overflow-hidden rounded-[14px] [will-change:transform,filter] shadow-[0_24px_50px_-18px_rgba(0,0,0,.9)] ring-1 ring-white/10"
               style={{
                 width: size,
                 height: size,
@@ -135,12 +166,20 @@ export function SpinShutter({ projects }: { projects: Project[] }) {
       <div className="mt-4 text-center">
         <div className="text-[clamp(20px,2.4vw,26px)] font-semibold">{p.title}</div>
         <div className="text-[15px] text-mute">{p.tagline}</div>
+        <div className="mt-4 flex items-center justify-center gap-3">
+        <button onClick={() => step(-1)} aria-label="Previous project" className="grid size-11 place-items-center rounded-full border border-line text-mute hover:border-accent hover:text-accent">
+          <ChevronLeft size={20} />
+        </button>
         <button
           onClick={() => nav(`/projects/${p.slug}`)}
-          className="mt-4 inline-flex h-11 items-center rounded-full border border-line px-5 text-[15px] transition hover:border-accent hover:text-accent"
+          className="inline-flex h-11 items-center rounded-full border border-line px-5 text-[15px] transition hover:border-accent hover:text-accent"
         >
           Open project
         </button>
+        <button onClick={() => step(1)} aria-label="Next project" className="grid size-11 place-items-center rounded-full border border-line text-mute hover:border-accent hover:text-accent">
+          <ChevronRight size={20} />
+        </button>
+        </div>
       </div>
     </div>
   )

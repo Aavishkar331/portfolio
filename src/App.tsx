@@ -50,7 +50,7 @@ function Home() {
       <section id="projects" className={band}>
         <div className={wrap}>
           <h2 className="text-[clamp(28px,4vw,36px)] font-semibold tracking-tight">Projects</h2>
-          <p className="mt-1 text-mute">Point at one to bring it into focus, click to open it.</p>
+          <p className="mt-1 text-mute"><span className="hidden [@media(hover:hover)]:inline">Point at one to bring it into focus, click to open it.</span><span className="[@media(hover:hover)]:hidden">Swipe to spin, tap the front cover to open it.</span></p>
         </div>
         <SpinShutter projects={projects} />
       </section>
