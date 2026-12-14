@@ -8,7 +8,7 @@ import { SpinShutter } from '@/components/SpinShutter'
 import { Cover } from '@/components/Cover'
 import { BlurHighlight } from '@/components/BlurHighlight'
 import { DevCard } from '@/components/DevCard'
-import { ScrollPortal } from '@/components/ScrollPortal'
+import { ProjectDetail } from '@/components/ProjectDetail'
 
 const wrap = 'mx-auto max-w-[1200px] px-[max(5vw,20px)]'
 const band = 'py-[clamp(56px,8vw,120px)]'
@@ -80,7 +80,7 @@ function ProjectPage() {
   const next = projects[(i + 1) % projects.length]
   return (
     <>
-      <ScrollPortal key={p.slug} p={p} index={i} />
+      <ProjectDetail key={p.slug} p={p} index={i} />
       <nav className={`${wrap} grid gap-4 py-16 sm:grid-cols-2`}>
         <Link to={`/projects/${prev.slug}`} className="group rounded-[var(--radius)] border border-line p-5 transition hover:border-accent">
           <div className="flex items-center gap-2 text-[13px] text-mute"><ArrowLeft size={16} /> Previous</div>
