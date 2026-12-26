@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { motion } from 'motion/react'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight, Download } from 'lucide-react'
 import { Github } from './BrandIcons'
 import type { Project } from '@/data'
 import { Cover } from './Cover'
@@ -30,6 +30,7 @@ export function ProjectDetail({ p, index }: { p: Project; index: number }) {
           </div>
           <div className="mt-6 flex flex-wrap gap-3">
             {p.links.live && <LiveBtn href={p.links.live} />}
+            {p.downloads?.map((d) => <DownloadBtn key={d.label} {...d} />)}
             {p.links.code && <CodeBtn href={p.links.code} />}
           </div>
         </motion.div>
@@ -119,6 +120,18 @@ function LiveBtn({ href }: { href: string }) {
       </span>
       Live demo
       <ArrowUpRight size={18} className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+    </a>
+  )
+}
+
+function DownloadBtn({ label, href }: { label: string; href: string }) {
+  return (
+    <a
+      href={href}
+      className="group inline-flex h-12 items-center gap-3 rounded-full bg-accent pl-5 pr-6 text-[16px] font-semibold text-black shadow-[0_10px_30px_-10px_var(--accent)] transition-transform duration-200 hover:-translate-y-0.5"
+    >
+      <Download size={18} className="transition-transform duration-200 group-hover:translate-y-0.5" />
+      <span><span className="sr-only">Download for </span>{label}</span>
     </a>
   )
 }

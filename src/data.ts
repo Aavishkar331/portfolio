@@ -31,6 +31,7 @@ export type Project = {
   built: string[]
   hard: string
   links: { code?: string; live?: string }
+  downloads?: { label: string; href: string }[] // one button each, e.g. a GitHub release file
   terminal: TermLine[] // TODO: replace sample output with your real run
   demo?: string // video in public/demos, plays inside the terminal after the commands
 }
@@ -79,6 +80,10 @@ export const projects: Project[] = [
     ],
     hard: 'Scale. Unity positions lose precision far from the origin, so the ship stays at zero and the world moves around it, from the launch pad up to orbit.',
     links: { code: 'https://github.com/Aavishkar331/AstroSim' },
+    downloads: [
+      { label: 'Windows', href: 'https://github.com/Aavishkar331/AstroSim/releases/latest/download/AstroSim-Windows.zip' },
+      { label: 'Linux', href: 'https://github.com/Aavishkar331/AstroSim/releases/latest/download/AstroSim-Linux.zip' },
+    ],
     demo: '/demos/astrosim.mp4',
     terminal: [
       { cmd: 'git clone https://github.com/Aavishkar331/AstroSim && cd AstroSim' },
