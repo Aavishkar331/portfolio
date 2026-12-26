@@ -79,6 +79,7 @@ export const projects: Project[] = [
     ],
     hard: 'Scale. Unity positions lose precision far from the origin, so the ship stays at zero and the world moves around it, from the launch pad up to orbit.',
     links: { code: 'https://github.com/Aavishkar331/AstroSim' },
+    demo: '/demos/astrosim.mp4',
     terminal: [
       { cmd: 'git clone https://github.com/Aavishkar331/AstroSim && cd AstroSim' },
       { cmd: 'Unity -projectPath . -executeMethod AstroSim.EditorTools.Builder.Build -logFile -' },
